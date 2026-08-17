@@ -1,0 +1,761 @@
+<title>Diagnóstico de La Tulip</title>
+<style>
+  /* ---------- Paleta: peltre y porcelana, tomada de su propio catálogo ---------- */
+  :root {
+    --ground:      #F3F6F6;
+    --surface:     #FFFFFF;
+    --surface-alt: #E7ECEC;
+    --ink:         #172124;
+    --ink-soft:    #4B5A5D;
+    --ink-faint:   #7B8A8C;
+    --rule:        #D5DEDE;
+    --accent:      #175D63;
+    --accent-soft: #DBE8E8;
+    --brass:       #8A6A2B;
+    --shadow:      0 1px 2px rgba(23,33,36,.05), 0 8px 24px -12px rgba(23,33,36,.14);
+
+    --display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", Georgia, serif;
+    --body: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+
+    --measure: 40rem;
+    --wide: 58rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:      #10171A;
+      --surface:     #182124;
+      --surface-alt: #1F2B2E;
+      --ink:         #E7EDEC;
+      --ink-soft:    #A8B7B8;
+      --ink-faint:   #7E8E90;
+      --rule:        #2B393B;
+      --accent:      #63B6BC;
+      --accent-soft: #1B3639;
+      --brass:       #CBA76B;
+      --shadow:      0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground:      #10171A;
+    --surface:     #182124;
+    --surface-alt: #1F2B2E;
+    --ink:         #E7EDEC;
+    --ink-soft:    #A8B7B8;
+    --ink-faint:   #7E8E90;
+    --rule:        #2B393B;
+    --accent:      #63B6BC;
+    --accent-soft: #1B3639;
+    --brass:       #CBA76B;
+    --shadow:      0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+  }
+
+  /* ---------- Base ---------- */
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 1.0625rem;
+    line-height: 1.72;
+    -webkit-font-smoothing: antialiased;
+    padding: 0 1.4rem 5rem;
+  }
+
+  .doc { max-width: var(--wide); margin: 0 auto; }
+  .prose { max-width: var(--measure); }
+
+  p { margin: 0 0 1.05em; }
+  strong { font-weight: 600; color: var(--ink); }
+
+  .label {
+    font-size: .7rem;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  /* ---------- Cabecera ---------- */
+  header.masthead {
+    padding: 4.5rem 0 2.6rem;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .masthead h1 {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(2.15rem, 5.4vw, 3.15rem);
+    line-height: 1.12;
+    letter-spacing: -.015em;
+    text-wrap: balance;
+    margin: 0;
+    max-width: 18ch;
+  }
+
+  .lead {
+    font-size: clamp(1.06rem, 1.7vw, 1.2rem);
+    color: var(--ink-soft);
+    max-width: 38rem;
+    margin: 0;
+  }
+
+  .byline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.6rem;
+    font-size: .84rem;
+    color: var(--ink-faint);
+    padding-top: .4rem;
+  }
+  .byline span { display: inline-flex; gap: .45rem; }
+  .byline b { font-weight: 600; color: var(--ink-soft); }
+
+  /* ---------- Secciones ---------- */
+  section { padding: 3.4rem 0; border-bottom: 1px solid var(--rule); }
+  section:last-of-type { border-bottom: 0; }
+
+  .sec-head { display: flex; flex-direction: column; gap: .7rem; margin-bottom: 1.9rem; }
+
+  h2 {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(1.45rem, 2.7vw, 1.95rem);
+    line-height: 1.22;
+    letter-spacing: -.01em;
+    text-wrap: balance;
+    margin: 0;
+    max-width: 24ch;
+  }
+
+  /* ---------- Cifras ---------- */
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    overflow: hidden;
+    margin: 2rem 0 1.6rem;
+  }
+
+  .fig { background: var(--surface); padding: 1.5rem 1.35rem; display: flex; flex-direction: column; gap: .35rem; }
+  .fig .n {
+    font-family: var(--display);
+    font-size: 2.3rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.02em;
+    color: var(--ink);
+  }
+  .fig.hot .n { color: var(--brass); }
+  .fig .t { font-size: .93rem; color: var(--ink-soft); line-height: 1.5; }
+
+  .verdict {
+    font-family: var(--display);
+    font-size: clamp(1.15rem, 2.2vw, 1.4rem);
+    line-height: 1.45;
+    color: var(--ink);
+    border-left: 2px solid var(--accent);
+    padding-left: 1.15rem;
+    max-width: 34rem;
+    margin: 0;
+  }
+
+  /* ---------- Áreas de revisión ---------- */
+  .areas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr));
+    gap: 1.1rem;
+    margin-top: 2rem;
+  }
+
+  .area {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 1.35rem 1.3rem 1.45rem;
+    display: flex;
+    flex-direction: column;
+    gap: .55rem;
+    box-shadow: var(--shadow);
+  }
+  .area h3 {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 1.18rem;
+    line-height: 1.3;
+    margin: 0;
+  }
+  .area p { font-size: .93rem; color: var(--ink-soft); margin: 0; line-height: 1.62; }
+
+  /* ---------- Listas ---------- */
+  ul.plain { list-style: none; padding: 0; margin: 1.4rem 0 0; display: flex; flex-direction: column; gap: 1.05rem; max-width: var(--measure); }
+  ul.plain li { display: grid; grid-template-columns: 1.5rem 1fr; gap: .3rem; align-items: start; }
+  ul.plain li::before {
+    content: "";
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-top: .62rem;
+  }
+  ul.plain li > div { min-width: 0; }
+  ul.plain b { display: block; font-weight: 600; margin-bottom: .12rem; }
+  ul.plain span { color: var(--ink-soft); font-size: .96rem; }
+
+  /* ---------- Fases (secuencia real) ---------- */
+  .phases { display: flex; flex-direction: column; gap: 0; margin-top: 1.8rem; border-top: 1px solid var(--rule); }
+  .phase {
+    display: grid;
+    grid-template-columns: 2.4rem 1fr auto;
+    gap: 1.1rem;
+    align-items: baseline;
+    padding: 1.15rem .2rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .phase .num {
+    font-family: var(--display);
+    font-size: 1.15rem;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .phase b { font-weight: 600; }
+  .phase p { margin: .2rem 0 0; font-size: .94rem; color: var(--ink-soft); }
+  .phase .when { font-size: .82rem; color: var(--ink-faint); white-space: nowrap; }
+
+  /* ---------- Compromisos ---------- */
+  .pledge {
+    background: var(--accent-soft);
+    border-radius: 3px;
+    padding: 1.7rem 1.6rem;
+    margin-top: 1.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.05rem;
+  }
+  .pledge div { display: grid; grid-template-columns: 1fr; gap: .15rem; }
+  .pledge b { font-weight: 600; }
+  .pledge span { color: var(--ink-soft); font-size: .95rem; }
+
+  /* ---------- Inversión ---------- */
+  .price-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1.1rem;
+    margin: 2rem 0 1.5rem;
+  }
+  .price {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 1.5rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    box-shadow: var(--shadow);
+  }
+  .price.muted { background: transparent; box-shadow: none; }
+  .price .label { color: var(--ink-faint); }
+  .price.muted .amount { color: var(--ink-faint); }
+  .price .amount {
+    font-family: var(--display);
+    font-size: 1.85rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.02em;
+  }
+  .price .amount.big { font-size: 3rem; color: var(--accent); }
+  .price .note { font-size: .89rem; color: var(--ink-soft); line-height: 1.55; }
+
+  .guarantee {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--accent);
+    border-radius: 3px;
+    padding: 1.7rem 1.9rem;
+    margin-top: 1.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    max-width: 40rem;
+    box-shadow: var(--shadow);
+  }
+  .guarantee p {
+    font-family: var(--display);
+    font-size: clamp(1.12rem, 2vw, 1.32rem);
+    line-height: 1.42;
+    color: var(--ink);
+    margin: .15rem 0 0;
+    text-wrap: balance;
+  }
+  .guarantee .fine { font-size: .87rem; color: var(--ink-faint); }
+
+  footer {
+    padding: 3rem 0 0;
+    border-top: 1px solid var(--rule);
+    color: var(--ink-faint);
+    font-size: .86rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem 1.5rem;
+    justify-content: space-between;
+  }
+
+  a { color: var(--accent); }
+  a:focus-visible, :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+  /* ---------- Barra de progreso de lectura ---------- */
+  .progress-track {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    z-index: 40;
+    background: transparent;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--brass));
+    transition: width .12s linear;
+  }
+
+  /* ---------- Entrada de la cabecera ---------- */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .masthead .label   { animation: fadeUp .65s cubic-bezier(.2,.7,.3,1) both; }
+  .masthead h1       { animation: fadeUp .75s cubic-bezier(.2,.7,.3,1) .09s both; }
+  .masthead .lead    { animation: fadeUp .75s cubic-bezier(.2,.7,.3,1) .18s both; }
+  .masthead .byline  { animation: fadeUp .75s cubic-bezier(.2,.7,.3,1) .27s both; }
+
+  /* ---------- Revelado al hacer scroll ---------- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity .7s cubic-bezier(.2,.7,.3,1), transform .7s cubic-bezier(.2,.7,.3,1);
+  }
+  .reveal.in-view { opacity: 1; transform: translateY(0); }
+
+  .stagger > * {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity .55s ease, transform .55s ease;
+  }
+  .stagger.in-view > * { opacity: 1; transform: translateY(0); }
+  .stagger.in-view > *:nth-child(1) { transition-delay: .03s; }
+  .stagger.in-view > *:nth-child(2) { transition-delay: .09s; }
+  .stagger.in-view > *:nth-child(3) { transition-delay: .15s; }
+  .stagger.in-view > *:nth-child(4) { transition-delay: .21s; }
+  .stagger.in-view > *:nth-child(5) { transition-delay: .27s; }
+  .stagger.in-view > *:nth-child(6) { transition-delay: .33s; }
+  .stagger.in-view > *:nth-child(7) { transition-delay: .39s; }
+
+  /* ---------- Microinteracciones ---------- */
+  .area, .price, .fig {
+    transition: transform .3s cubic-bezier(.2,.7,.3,1), box-shadow .3s cubic-bezier(.2,.7,.3,1), border-color .3s ease;
+  }
+  .area:hover, .price:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+    box-shadow: 0 4px 8px rgba(23,33,36,.06), 0 16px 32px -14px rgba(23,33,36,.22);
+  }
+  .fig { position: relative; overflow: hidden; }
+  .fig::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .45s cubic-bezier(.2,.7,.3,1);
+  }
+  .fig.hot::after { background: var(--brass); }
+  .fig:hover::after { transform: scaleX(1); }
+
+  .guarantee { transition: box-shadow .3s ease, transform .3s ease; }
+  .guarantee:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(23,33,36,.07), 0 18px 34px -16px rgba(23,33,36,.24); }
+
+  @media (max-width: 34rem) {
+    .phase { grid-template-columns: 1.9rem 1fr; }
+    .phase .when { grid-column: 2; }
+  }
+
+  @media print {
+    body { background: #fff; color: #000; padding: 0; }
+    section { break-inside: avoid; border-bottom: 1px solid #ccc; }
+    .area, .fig { box-shadow: none; }
+    .progress-track { display: none; }
+    .reveal, .stagger > * { opacity: 1 !important; transform: none !important; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+    .reveal, .stagger > * { opacity: 1 !important; transform: none !important; }
+  }
+</style>
+
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+<div class="doc">
+
+  <header class="masthead">
+    <span class="label">Propuesta de trabajo</span>
+    <h1>Revisión completa de tu tienda online</h1>
+    <p class="lead">Antes de proponerte ningún cambio, quiero enseñarte con datos en qué estado
+      está hoy La Tulip y dónde están las ventas que se te están escapando.</p>
+    <div class="byline">
+      <span>Preparado para <b>Iría</b></span>
+      <span>La Tulip · Madrid</span>
+      <span><b>Shadow Consulting</b></span>
+      <span>17 de agosto de 2026</span>
+    </div>
+  </header>
+
+  <section>
+    <div class="sec-head">
+      <span class="label">Por qué te propongo esto</span>
+      <h2>Fuimos a por las fotos y encontramos algo más</h2>
+    </div>
+    <div class="prose">
+      <p>Acabamos de terminar la carga de fotografías de <strong>313 productos de Comas</strong>.
+        Para hacerlo bien tuvimos que recorrer tu catálogo entero, producto por producto.</p>
+      <p>Y al recorrerlo aparecieron cosas que no íbamos buscando. Ninguna es grave por sí sola.
+        Todas juntas explican bastante de por qué tu tienda no está vendiendo lo que podría.</p>
+      <p>Por eso, antes de recomendarte nada (y desde luego antes de plantearte cambiar de
+        plataforma), creo que merece la pena mirar el conjunto con calma. Eso es exactamente
+        lo que te propongo en este documento.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="label">Lo que ya hemos contado</span>
+      <h2>Estos números no son una impresión</h2>
+    </div>
+    <div class="prose">
+      <p>No son una estimación ni una sensación. Salen de contar tu catálogo completo,
+        uno por uno, mientras subíamos las fotografías.</p>
+    </div>
+
+    <div class="figures">
+      <div class="fig">
+        <span class="n">3.901</span>
+        <span class="t">productos hay hoy en tu tienda</span>
+      </div>
+      <div class="fig hot">
+        <span class="n">1.868</span>
+        <span class="t">no tienen ni una sola fotografía</span>
+      </div>
+      <div class="fig hot">
+        <span class="n">114</span>
+        <span class="t">no tienen precio: aunque un cliente los quiera, no puede comprarlos</span>
+      </div>
+      <div class="fig hot">
+        <span class="n">685</span>
+        <span class="t">están apagados. Nadie los ve, ni siquiera buscándolos</span>
+      </div>
+      <div class="fig">
+        <span class="n">1.785</span>
+        <span class="t">figuran sin existencias disponibles</span>
+      </div>
+      <div class="fig">
+        <span class="n">27</span>
+        <span class="t">secciones de tu tienda están completamente vacías</span>
+      </div>
+    </div>
+
+    <p class="verdict">Casi la mitad de lo que vendes no se puede ver, y una parte
+      no se puede ni comprar. Eso no se arregla invirtiendo más en publicidad:
+      llevaría más visitas a un escaparate vacío.</p>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="label">Qué voy a revisar</span>
+      <h2>Tu tienda, recorrida como se recorre una tienda de la calle</h2>
+    </div>
+    <div class="prose">
+      <p>Voy a mirarla entera, paso por paso, viendo qué le ocurre a un cliente
+        desde que llega hasta que paga.</p>
+    </div>
+
+    <div class="areas">
+      <article class="area">
+        <span class="label">El escaparate</span>
+        <h3>¿Da ganas de comprar?</h3>
+        <p>Fotografías, descripciones y precios de cada producto. Lo que no se ve bien,
+          sencillamente no se vende.</p>
+      </article>
+
+      <article class="area">
+        <span class="label">El almacén</span>
+        <h3>¿Está lo que enseñas?</h3>
+        <p>Si lo que tu tienda dice tener se corresponde con lo que hay. Prometer algo
+          que no está te cuesta el cliente y la siguiente compra.</p>
+      </article>
+
+      <article class="area">
+        <span class="label">La caja</span>
+        <h3>¿Se puede pagar sin tropiezos?</h3>
+        <p>Todo el recorrido desde que alguien mete algo en el carrito hasta que paga,
+          gastos de envío incluidos. Es donde más gente se cae.</p>
+      </article>
+
+      <article class="area">
+        <span class="label">La puerta de la calle</span>
+        <h3>¿Te encuentran?</h3>
+        <p>Cuando alguien busca lo que tú vendes, si aparece tu tienda o aparece la
+          de la competencia.</p>
+      </article>
+
+      <article class="area">
+        <span class="label">La rapidez</span>
+        <h3>¿Haces esperar al cliente?</h3>
+        <p>Cuánto tarda tu tienda en abrirse, en el móvil y en el ordenador. Cada
+          segundo de espera se lleva por delante una parte de las ventas.</p>
+      </article>
+
+      <article class="area">
+        <span class="label">Los cimientos</span>
+        <h3>¿Está todo al día?</h3>
+        <p>Si lo que sostiene tu tienda está actualizado y protegido, y quién tiene
+          hoy acceso a ella.</p>
+      </article>
+
+      <article class="area">
+        <span class="label">Las cuentas</span>
+        <h3>¿Qué se vende de verdad?</h3>
+        <p>Qué se compra, en qué meses, quién repite y quién no vuelve. Muchas veces
+          la respuesta no es la que uno espera.</p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="label">Qué recibes</span>
+      <h2>Un informe que puedas leer sin traductor</h2>
+    </div>
+    <ul class="plain">
+      <li><div><b>Un informe escrito en este mismo lenguaje</b>
+        <span>Sin tecnicismos. Si no se entiende, no sirve.</span></div></li>
+      <li><div><b>Una lista de arreglos ordenada por lo que más te hace ganar</b>
+        <span>Por tu beneficio, no por lo que a nosotros nos resulte más cómodo hacer.</span></div></li>
+      <li><div><b>Lo urgente separado de lo que puede esperar</b>
+        <span>Para que puedas repartir el gasto en el tiempo y no afrontarlo todo de golpe.</span></div></li>
+      <li><div><b>Una reunión para repasarlo juntos</b>
+        <span>Sin prisa, y preguntando todo lo que quieras preguntar.</span></div></li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="label">Qué necesito de ti</span>
+      <h2>Tres llaves y nada más</h2>
+    </div>
+    <ul class="plain">
+      <li><div><b>Permiso para mirar</b>
+        <span>Un acceso a tu tienda que solo permite consultar. Puedo verlo todo y
+          no puedo modificar nada.</span></div></li>
+      <li><div><b>Las estadísticas de visitas</b>
+        <span>Si alguien te instaló alguna vez las herramientas de Google para medir
+          quién entra en tu web, necesito poder consultarlas. Si resulta que no existen,
+          eso ya es en sí mismo un hallazgo importante.</span></div></li>
+      <li><div><b>Quién aloja tu tienda</b>
+        <span>El nombre de la empresa donde vive tu web y un contacto. Sin eso hay una
+          parte del diagnóstico que no se puede completar.</span></div></li>
+    </ul>
+    <div class="prose" style="margin-top:1.6rem">
+      <p style="color:var(--ink-soft);font-size:.96rem">Si algo de esto no lo tienes a
+        mano, no te preocupes: lo localizamos juntos. Es más habitual de lo que parece
+        no saber dónde está cada cosa.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="label">Mis compromisos</span>
+      <h2>Tres cosas que puedes darme por hechas</h2>
+    </div>
+    <div class="pledge">
+      <div><b>No voy a tocar nada</b>
+        <span>Esta revisión consiste en mirar. Cualquier cambio te lo propongo antes,
+          y lo decides tú.</span></div>
+      <div><b>Los datos de tus clientes no salen de tu tienda</b>
+        <span>Trabajo con totales y porcentajes. En ningún momento con nombres, correos
+          ni direcciones de tus clientes.</span></div>
+      <div><b>Todo lo que te diga irá con la prueba delante</b>
+        <span>Si afirmo que algo está fallando, te enseño exactamente dónde y cómo
+          comprobarlo por ti misma.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="label">Cómo trabajaremos</span>
+      <h2>Cuatro pasos</h2>
+    </div>
+    <div class="phases">
+      <div class="phase">
+        <span class="num">1</span>
+        <div><b>Acuerdo</b><p>Repasamos juntos este documento, resolvemos tus dudas
+          y me facilitas las tres llaves.</p></div>
+        <span class="when">1 día</span>
+      </div>
+      <div class="phase">
+        <span class="num">2</span>
+        <div><b>Revisión</b><p>Reviso tu tienda entera y la comparo con lo que están
+          haciendo otros negocios de tu sector.</p></div>
+        <span class="when">3 a 5 días</span>
+      </div>
+      <div class="phase">
+        <span class="num">3</span>
+        <div><b>Informe</b><p>Te entrego los hallazgos y la lista de prioridades,
+          con lo que cuesta y lo que aporta cada uno.</p></div>
+        <span class="when">2 días</span>
+      </div>
+      <div class="phase">
+        <span class="num">4</span>
+        <div><b>Reunión</b><p>Lo repasamos juntos y decidimos por dónde empezar.</p></div>
+        <span class="when">1 hora</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="label">La pregunta de fondo</span>
+      <h2>¿Mejorar lo que tienes o mudarte a otra plataforma?</h2>
+    </div>
+    <div class="prose">
+      <p>Hablamos de la posibilidad de trasladar tu tienda a una plataforma más moderna
+        y más cómoda de manejar. Es una opción real y la vamos a estudiar en serio.</p>
+      <p>Pero prefiero decírtelo desde el principio: <strong>mudarse no arregla un catálogo
+        incompleto</strong>. Si trasladamos tu tienda tal como está hoy, llegaríamos al sitio
+        nuevo con los mismos 1.868 productos sin fotografía y los mismos 114 sin precio,
+        y además habríamos pagado la mudanza.</p>
+      <p>Hay algo más que conviene medir antes: durante una temporada, un cambio de
+        plataforma puede hacer que Google deje de encontrarte. Se puede evitar, pero
+        hay que prepararlo bien y saber de antemano cuánto tráfico está en juego.</p>
+      <p>Por eso esta revisión va primero. Al terminarla sabremos si te conviene mudarte
+        o si te conviene arreglar lo que ya tienes, y en cualquiera de los dos casos
+        tendrás los números delante para decidirlo tú.
+        <strong>No te voy a recomendar una mudanza si las cuentas no la justifican.</strong></p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="label">Inversión</span>
+      <h2>Qué cuesta y qué incluye</h2>
+    </div>
+    <div class="prose">
+      <p>Un trabajo como este, con un catálogo de casi cuatro mil productos, se presupuesta
+        habitualmente entre 900 y 1.500 euros en el mercado español.</p>
+      <p>No es lo que te voy a cobrar. Por la fase en la que está ahora la tienda y por la
+        confianza que ya tenemos, te cobro únicamente el coste de las herramientas que uso
+        y una parte simbólica del tiempo que le dedico.</p>
+    </div>
+
+    <div class="price-grid">
+      <div class="price muted">
+        <span class="label">Precio habitual de mercado</span>
+        <span class="amount">900 a 1.500 €</span>
+        <span class="note">Lo que presupuestaría una agencia por este mismo alcance.</span>
+      </div>
+      <div class="price">
+        <span class="label">Tu precio</span>
+        <span class="amount big">180 €</span>
+        <span class="note">Herramientas incluidas. Pago al entregar el informe, no antes.</span>
+      </div>
+    </div>
+
+    <div class="guarantee">
+      <span class="label">Mi garantía</span>
+      <p>Si al leer el informe sientes que no te ha aportado nada, no me lo pagas.</p>
+      <span class="fine">Sin letra pequeña. Te lo digo así de simple porque estoy convencido
+        de lo que vas a encontrar escrito ahí.</span>
+    </div>
+
+    <div class="prose" style="margin-top:2rem">
+      <p style="font-size:.96rem;color:var(--ink-soft)">Incluye las siete áreas descritas
+        más arriba, el informe escrito, la lista de prioridades y la reunión para repasarlo
+        juntos. Sin permanencia ni cuota mensual de ningún tipo.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Shadow Consulting · Propuesta de revisión para La Tulip</span>
+    <span>Jared Blancas · <a href="tel:+34662443110">+34 662 443 110</a> ·
+      <a href="mailto:jared.blancas0309@gmail.com">jared.blancas0309@gmail.com</a></span>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Barra de progreso de lectura */
+  var fill = document.getElementById('progressFill');
+  function updateProgress() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var pct = max > 0 ? (h.scrollTop / max) * 100 : 0;
+    if (fill) fill.style.width = pct + '%';
+  }
+  document.addEventListener('scroll', updateProgress, { passive: true });
+  updateProgress();
+
+  if (reduce || !('IntersectionObserver' in window)) return;
+
+  /* Revelado al hacer scroll: las clases se añaden solo si esto se ejecuta,
+     así que sin JavaScript el documento se ve completo desde el principio. */
+  var sections = document.querySelectorAll('.doc > section');
+  sections.forEach(function (el) { el.classList.add('reveal'); });
+
+  var groups = document.querySelectorAll('.figures, .areas, .price-grid');
+  groups.forEach(function (el) { el.classList.add('stagger'); });
+
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in-view');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.14, rootMargin: '0px 0px -8% 0px' });
+
+  sections.forEach(function (el) { io.observe(el); });
+  groups.forEach(function (el) { io.observe(el); });
+
+  /* Cifras que cuentan al llegar a la vista */
+  var numIo = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      var el = entry.target;
+      var target = parseInt(el.textContent.replace(/[^\d]/g, ''), 10);
+      numIo.unobserve(el);
+      if (!target) return;
+      var start = performance.now();
+      var dur = 1100;
+      function tick(now) {
+        var p = Math.min(1, (now - start) / dur);
+        var eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(target * eased).toLocaleString('es-ES');
+        if (p < 1) requestAnimationFrame(tick);
+        else el.textContent = target.toLocaleString('es-ES');
+      }
+      requestAnimationFrame(tick);
+    });
+  }, { threshold: 0.6 });
+  document.querySelectorAll('.fig .n').forEach(function (el) { numIo.observe(el); });
+})();
+</script>
